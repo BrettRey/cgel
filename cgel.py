@@ -1081,6 +1081,12 @@ class Tree:
                     elif ch.deprel in ('ExtraposedSubj','ExtraposedObj'):
                         assert ch.constituent in ('NP','Clause','GAP','Coordination')
                         assert par.constituent=='VP',self.draw_rec(p,0)
+                        assert par.head >= 0,self.draw_rec(p,0)
+                        # §§3.1.4(3), 3.5.4. Object it belongs inside the lower VP.
+                        assert len(cc_non_supp)==2,self.draw_rec(p,0)
+                        if ch.deprel=='ExtraposedObj':
+                            assert not any(self.tokens[j].deprel=='Head' and self.tokens[j].constituent in ('V','V_aux')
+                                           for j in cc_non_supp),self.draw_rec(p,0)
                         gpar = self.tokens[par.head]
                         # should be the outermost VP layer, and VP should be head of the clause
                         assert gpar.constituent in ('Clause','Clause_rel') and par.deprel=='Head'
@@ -1093,6 +1099,7 @@ class Tree:
                     elif ch.deprel=='Marker':
                         assert ch.constituent in ('Coordinator','Sdr','DP'),self.draw_rec(p,0)  # DP for "both" (X and Y)
                     elif ch.deprel=='Det':
+                        assert par.constituent not in ('Clause','Clause_rel','VP'),self.draw_rec(p,0)
                         assert ch.constituent in ('DP','NP') or ch.constituent=='PP' and re.search(r'\(P :t "(about|around|over|under)"\)', self.draw_rec(c,0)),self.draw_rec(p,0)
                         assert cc_non_supp.index(c)==0,self.draw_rec(p,0)  # prohibit Head before Det. Note that "$300" in the tree should be "300 $"
                     elif ch.deprel in FUSED:
